@@ -4,9 +4,11 @@
   "private": true,
   "description": "Development tooling and the plugin's version: Orca loads the plugin from source, with no build step.",
   "scripts": {
-    "typecheck": "tsc -p . --noEmit",
+    "types": "orca plugin types .",
+    "typecheck": "orca plugin types . && tsc -p . --noEmit",
     "test": "orca plugin test .",
-    "check": "orca plugin check . --json"
+    "check": "orca plugin check . --json",
+    "validate": "orca plugin validate ."
   },
   "devDependencies": {
     "@types/node": "24.19.4",
