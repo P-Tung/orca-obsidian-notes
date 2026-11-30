@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, sym
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import * as main from './worker'
+import { isInstalledRoot } from './cache'
 
 function makeVault(): string {
   const root = mkdtempSync(join(tmpdir(), 'obsidian-notes-'))
@@ -200,4 +201,10 @@ test('finds the notes with a tag in their property, and those nested under it', 
   } finally {
     rmSync(root, { recursive: true, force: true })
   }
+})
+
+test('knows an installed plugin folder, named by its content hash, from a development one', () => {
+  const hash = 'ab35e2062b2939552cd1f0d2197457b1a263858223d799fe8690c7b52fe3113a'
+  assert.equal(isInstalledRoot(`/home/me/.config/orca/plugins/moilolon.notes/${hash}/`), true)
+  assert.equal(isInstalledRoot('/home/me/code/orca-obsidian-notes/'), false)
 })

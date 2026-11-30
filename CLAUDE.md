@@ -60,10 +60,11 @@ code.
       URL), `open.ts` (opens the other files a note links to in the system's app, never one
       that could run code), `folder-picker.ts` (PowerShell on Windows, `osascript` on macOS,
       `zenity` on Linux).
-    - `cache.ts`: copies the images to `cache/` of the installed plugin, because Orca's `Image`
-      only shows the plugin's own files, and it does serve those that appear after installing;
-      it writes there only when it must, since in a development folder every write reloads the
-      plugin and a write per view loops.
+    - `cache.ts`: copies the images to `cache/` of the plugin, because Orca's `Image` only
+      shows the plugin's own files; it writes there only when it must, since in a development
+      folder every write reloads the plugin and a write per view loops. An installed copy
+      (folder named by its 64-digit content hash) writes nothing: a file the hash does not
+      cover makes Orca refuse to serve the panel, so the panel shows names instead.
     - The drawings: `mermaid.ts` (flowcharts parsed and laid out in ranks; a wide left-to-right
       chart goes top to bottom to fit the sidebar; other diagrams stay as code), `badges.ts`
       (README badges from their shields.io address, nothing downloaded) and `scenes.ts` (the

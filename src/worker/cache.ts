@@ -2,7 +2,7 @@
 // since Orca's Image shows only files of the plugin.
 import { createHash } from 'node:crypto'
 import { copyFile, mkdir, readdir, realpath, rename, stat, unlink, utimes, writeFile } from 'node:fs/promises'
-import { extname, join, resolve } from 'node:path'
+import { basename, extname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { systemFonts } from './font'
 import { renderPng, type Scene } from './raster'
@@ -28,10 +28,21 @@ const PLUGIN_ROOT = fileURLToPath(new URL('../../', import.meta.url))
 export const CACHE_DIR = join(PLUGIN_ROOT, CACHE_FOLDER)
 
 /**
+ * Orca installs a plugin under its content hash (`plugins/<key>/<64 hex digits>/`) and refuses
+ * to serve the panel once a file appears in that folder that the hash does not cover. A cache
+ * written there breaks the panel the next time it loads, so an installed plugin writes nothing:
+ * the panel shows the image's name, or no drawing, as it does for any image it cannot copy.
+ * A development folder is not hashed, so it keeps the cache.
+ */
+export const isInstalledRoot = (root: string): boolean => /^[0-9a-f]{64}$/.test(basename(root))
+const INSTALLED = isInstalledRoot(PLUGIN_ROOT)
+
+/**
  * The vault image as a file of the plugin: `cache/<hash>.<ext>`, named by the file and its
  * version, so an unchanged image is copied once and a changed one gets a new name.
  */
 export async function cachedImage(root: string, key: string): Promise<string | null> {
+  if (INSTALLED) return null
   const file = resolve(root, key)
   let real: string
   try {
@@ -70,6 +81,7 @@ const DRAWING_VERSION = 1
  * written once, so seeing it again writes nothing. `width` is its size in CSS pixels.
  */
 export async function cachedScene(scene: Scene): Promise<{ src: string | null; width: number }> {
+  if (INSTALLED) return { src: null, width: scene.width }
   const fonts = systemFonts()
   // Shapes alone need no font; text with no font to draw it is not worth a picture.
   if (!fonts && scene.shapes.some((shape) => shape.kind === 'text')) return { src: null, width: scene.width }
